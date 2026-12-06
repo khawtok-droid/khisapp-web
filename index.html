@@ -42,12 +42,12 @@ const $=(i)=>document.getElementById(i),fmt=(n)=>Number(n).toLocaleString('th-TH
 let P=null,opened=0,last=null;
 fetch(API).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;P=d;(d.plans||[]).forEach(p=>{const el=document.querySelector('[data-price="'+p.code+'"]'),mo=document.querySelector('[data-permo="'+p.code+'"]');
  if(el&&Number(p.yearly)>0)el.innerHTML=fmt(p.yearly)+' <small>บาท/ปี</small>';if(mo&&Number(p.monthly)>0)mo.textContent='หรือ '+fmt(p.monthly)+' บาท/เดือน';});
- const n=[];if(Number(d.extra_branch_fee)>0)n.push('สาขาเพิ่มเกินแพ็กเกจ '+fmt(d.extra_branch_fee)+' บาท/สาขา');if(Number(d.setup_fee)>0)n.push('ค่าติดตั้งและย้ายข้อมูล '+fmt(d.setup_fee)+' บาท (ครั้งเดียว)');
+ const n=[];if(Number(d.extra_branch_fee)>0)n.push('สาขาเพิ่มเกินแพ็กเกจ '+fmt(d.extra_branch_fee)+' บาท/สาขา');if(Number(d.setup_fee)>0)n.push('ค่าติดตั้งและย้ายข้อมูล '+fmt(d.setup_fee)+' บาท (ครั้งเดียว)');if(Number(d.training_fee)>0)n.push('ค่าอบรมพนักงาน '+fmt(d.training_fee)+' บาท (ครั้งเดียว)');
  if(n.length)$('priceNote').textContent='ราคารวมจำนวนสาขาตามแพ็กเกจ · '+n.join(' · ');calc();}).catch(()=>{});
 function calc(){const t=$('qtotal');if(!P){t.hidden=true;return}const p=(P.plans||[]).find(x=>x.code===$('q_plan').value),cy=$('q_cycle').value;if(!p){t.hidden=true;return}
  const base=Number(cy==='yearly'?p.yearly:p.monthly);if(!(base>0)){t.hidden=false;t.innerHTML='แพ็กเกจนี้ทีมจะเสนอราคาให้ทางอีเมล';return}
- const br=Math.max(1,Math.min(50,parseInt($('q_br').value)||1)),ex=p.max_branches==null?0:Math.max(br-p.max_branches,0);let sum=base+ex*Number(P.extra_branch_fee||0)+Number(P.setup_fee||0);
- const vat=Number(P.vat_rate||0);sum=sum*(1+vat/100);t.hidden=false;t.innerHTML='ประมาณการยอดรวม <b>'+fmt(sum)+' บาท</b>'+(Number(P.setup_fee)>0?' <span style="font-size:12px">(รวมค่าติดตั้งครั้งแรก)</span>':'')+(vat?' รวม VAT':'');}
+ const br=Math.max(1,Math.min(50,parseInt($('q_br').value)||1)),ex=p.max_branches==null?0:Math.max(br-p.max_branches,0);let sum=base+ex*Number(P.extra_branch_fee||0)+Number(P.setup_fee||0)+Number(P.training_fee||0);
+ const vat=Number(P.vat_rate||0);sum=sum*(1+vat/100);t.hidden=false;t.innerHTML='ประมาณการยอดรวม <b>'+fmt(sum)+' บาท</b>'+(Number(P.setup_fee)+Number(P.training_fee||0)>0?' <span style="font-size:12px">(รวมค่าติดตั้งและอบรมครั้งแรก)</span>':'')+(vat?' รวม VAT':'');}
 ['q_plan','q_cycle','q_br'].forEach(i=>$(i).addEventListener('input',calc));
 function open(plan){last=document.activeElement;if(plan)$('q_plan').value=plan;$('qform').hidden=false;$('qok').hidden=true;$('qerr').textContent='';opened=Date.now();calc();$('qmodal').classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>$('q_name').focus(),50)}
 function close(){$('qmodal').classList.remove('open');document.body.style.overflow='';last&&last.focus&&last.focus()}
